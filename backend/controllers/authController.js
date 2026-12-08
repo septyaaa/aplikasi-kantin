@@ -3,12 +3,13 @@ const db = require('../config/db');
 // POST /api/auth/register
 const register = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const nama = req.body.nama || req.body.name;
+    const { email, password, role } = req.body;
 
-    if (!name || !email || !password) {
+    if (!nama || !email || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Name, email, dan password wajib diisi',
+        message: 'Nama, email, dan password wajib diisi',
       });
     }
 
@@ -21,8 +22,8 @@ const register = async (req, res) => {
     }
 
     const [result] = await db.query(
-      'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-      [name, email, password, role || 'customer']
+      'INSERT INTO users (nama, email, password, role) VALUES (?, ?, ?, ?)',
+      [nama, email, password, role || 'pembeli']
     );
 
     return res.status(201).json({
@@ -30,9 +31,9 @@ const register = async (req, res) => {
       message: 'Registrasi user berhasil',
       data: {
         id: result.insertId,
-        name,
+        nama,
         email,
-        role: role || 'customer',
+        role: role || 'pembeli',
       },
     });
   } catch (error) {
@@ -58,7 +59,7 @@ const login = async (req, res) => {
     }
 
     const [rows] = await db.query(
-      'SELECT id, name, email, role FROM users WHERE email = ? AND password = ? LIMIT 1',
+      'SELECT id, nama, email, role FROM users WHERE email = ? AND password = ? LIMIT 1',
       [email, password]
     );
 
